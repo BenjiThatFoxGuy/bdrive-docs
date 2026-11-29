@@ -990,6 +990,22 @@ model ShareUnlock {
   password: string;
 }
 
+@doc("Short-lived credential for a password-protected share. Append token as the shareToken query parameter on file, thumbnail and zip URLs so plain browser requests and server-side image resizers can reach the share without a Basic auth header.")
+model ShareAccess {
+  @doc("Signed, share-scoped token")
+  token: string;
+
+  @doc("Token lifetime in seconds")
+  expiresIn: integer;
+}
+
+@doc("Share access token accepted by all share file endpoints")
+model ShareAccessQuery {
+  @query
+  @doc("Signed token returned by the share unlock endpoint")
+  shareToken?: string;
+}
+
 model ShortCodeSuggestion {
   @doc("An available, not-yet-reserved shortlink code candidate")
   @example("a1b2c3d")
@@ -1038,12 +1054,12 @@ interface Shares {
   @route("/{id}/unlock")
   @post
   @summary("Unlock share")
-  unlock(@path id: string, @body body: ShareUnlock): NoContentResponse | Error;
+  unlock(@path id: string, @body body: ShareUnlock): ShareAccess | Error;
 
   @route("/{id}/files")
   @get
   @summary("List files in share")
-  listFiles(@path id: string, ...ShareQuery): FileList | Error;
+  listFiles(@path id: string, ...ShareQuery, ...ShareAccessQuery): FileList | Error;
 
   @route("/{id}/files/{fileId}/{name}")
   @get
@@ -1053,17 +1069,18 @@ interface Shares {
     @path name: string,
     @path fileId: string,
     @query download?: "0" | "1" = "0",
+    ...ShareAccessQuery,
   ): FileStream | Error;
 
   @route("/{id}/zip")
   @post
   @summary("Download multiple shared files bundled as a zip archive")
-  downloadZip(@path id: string, ...FileZipDownloadForm): ZipStream | Error;
+  downloadZip(@path id: string, ...FileZipDownloadForm, ...ShareAccessQuery): ZipStream | Error;
 
   @route("/{id}/zip")
   @get
   @summary("Download the entire share bundled as a zip archive (no body — implies the whole shared folder)")
-  downloadZipDirect(@path id: string): ZipStream | Error;
+  downloadZipDirect(@path id: string, ...ShareAccessQuery): ZipStream | Error;
 }
 
 

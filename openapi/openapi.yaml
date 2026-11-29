@@ -1046,6 +1046,7 @@ paths:
         - $ref: '#/components/parameters/ShareQuery.order'
         - $ref: '#/components/parameters/ShareQuery.limit'
         - $ref: '#/components/parameters/ShareQuery.page'
+        - $ref: '#/components/parameters/ShareAccessQuery'
       responses:
         '200':
           description: The request has succeeded.
@@ -1091,6 +1092,7 @@ paths:
               - '1'
             default: '0'
           explode: false
+        - $ref: '#/components/parameters/ShareAccessQuery'
       responses:
         '200':
           description: File streaming response
@@ -1193,8 +1195,12 @@ paths:
           schema:
             type: string
       responses:
-        '204':
-          description: There is no content to send for this request, but the headers may be useful.
+        '200':
+          description: The request has succeeded.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ShareAccess'
         default:
           description: An unexpected error response.
           content:
@@ -1219,6 +1225,7 @@ paths:
           required: true
           schema:
             type: string
+        - $ref: '#/components/parameters/ShareAccessQuery'
       responses:
         '200':
           description: Zip archive streaming response
@@ -1256,6 +1263,7 @@ paths:
           required: true
           schema:
             type: string
+        - $ref: '#/components/parameters/ShareAccessQuery'
       responses:
         '200':
           description: Zip archive streaming response
@@ -1874,6 +1882,14 @@ components:
       in: query
       required: false
       description: UpdatedAt Filter supports operator eq, gt, lt, gte, lte
+      schema:
+        type: string
+      explode: false
+    ShareAccessQuery:
+      name: shareToken
+      in: query
+      required: false
+      description: Signed token returned by the share unlock endpoint
       schema:
         type: string
       explode: false
@@ -2833,6 +2849,19 @@ components:
           type: string
           description: Optional session token for client identification
       description: User session information containing authentication and profile details
+    ShareAccess:
+      type: object
+      required:
+        - token
+        - expiresIn
+      properties:
+        token:
+          type: string
+          description: Signed, share-scoped token
+        expiresIn:
+          type: integer
+          description: Token lifetime in seconds
+      description: Short-lived credential for a password-protected share. Append token as the shareToken query parameter on file, thumbnail and zip URLs so plain browser requests and server-side image resizers can reach the share without a Basic auth header.
     ShareUnlock:
       type: object
       required:
