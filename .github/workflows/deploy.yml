@@ -16,6 +16,9 @@ jobs:
       - name: Generate TypeSpec outputs
         run: bun run tsp:generate
 
+      - name: Verify generated specs are committed
+        run: git diff --exit-code -- openapi/openapi.json openapi/openapi.yaml
+
       - name: Upload generated OpenAPI artifacts
         uses: actions/upload-artifact@v4
         with:
