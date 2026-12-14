@@ -303,6 +303,15 @@ model File {
   @example("upload-abc-123")
   uploadId?: string;
 
+  @doc("Request durable acceptance with background Telegram finalization. This applies only to unencrypted uploads with complete staged bytes; otherwise the server may finalize synchronously.")
+  @visibility(Lifecycle.Create)
+  asyncFinalize?: boolean;
+
+  @doc("Finalization state for a durably staged upload")
+  @example("accepted")
+  @visibility(Lifecycle.Read)
+  uploadState?: "accepted" | "finalizing" | "completed" | "failed";
+
   @doc("File name")
   @example("document.pdf")
   name: string;
