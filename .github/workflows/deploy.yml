@@ -13,6 +13,21 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile
       
+      - name: Generate TypeSpec outputs
+        run: bun run tsp:generate
+
+      - name: Verify generated specs are committed
+        run: git diff --exit-code -- openapi/openapi.json openapi/openapi.yaml
+
+      - name: Upload generated OpenAPI artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: typespec-openapi-${{ github.sha }}
+          path: |
+            openapi/openapi.json
+            openapi/openapi.yaml
+          if-no-files-found: error
+
       - name: Build Docs
         run: bun run docs:build
         env:

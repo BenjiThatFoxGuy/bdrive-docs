@@ -651,7 +651,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/File"
+                "$ref": "#/components/schemas/FileCreate"
               }
             }
           }
@@ -3664,6 +3664,18 @@
             "description": "Upload session ID (for multi-part uploads)",
             "example": "upload-abc-123"
           },
+          "uploadState": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "finalizing",
+              "completed",
+              "failed"
+            ],
+            "description": "Finalization state for a durably staged upload",
+            "example": "accepted",
+            "readOnly": true
+          },
           "name": {
             "type": "string",
             "description": "File name",
@@ -3777,6 +3789,88 @@
           "newName": "document_copy.pdf",
           "destination": "/Documents/2023/"
         }
+      },
+      "FileCreate": {
+        "type": "object",
+        "required": [
+          "name",
+          "type"
+        ],
+        "properties": {
+          "uploadId": {
+            "type": "string",
+            "description": "Upload session ID (for multi-part uploads)",
+            "example": "upload-abc-123"
+          },
+          "asyncFinalize": {
+            "type": "boolean",
+            "description": "Request durable acceptance with background Telegram finalization. This applies only to unencrypted uploads with complete staged bytes; otherwise the server may finalize synchronously."
+          },
+          "name": {
+            "type": "string",
+            "description": "File name",
+            "example": "document.pdf"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "folder",
+              "file"
+            ],
+            "description": "File type",
+            "example": "file"
+          },
+          "parts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Part"
+            },
+            "description": "File parts"
+          },
+          "mimeType": {
+            "type": "string",
+            "description": "MIME type",
+            "example": "application/pdf"
+          },
+          "channelId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Channel ID",
+            "example": 123456789
+          },
+          "path": {
+            "type": "string",
+            "description": "File or Folder path",
+            "example": "/documents/2023/"
+          },
+          "parentId": {
+            "type": "string",
+            "description": "Parent folder ID",
+            "example": "123e4567-e89b-12d3-a456-426614174000"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64",
+            "description": "File size in bytes",
+            "example": 1048576
+          },
+          "encrypted": {
+            "type": "boolean",
+            "description": "Encryption status",
+            "example": false
+          },
+          "starred": {
+            "type": "boolean",
+            "description": "Starred status",
+            "example": false
+          },
+          "hash": {
+            "type": "string",
+            "description": "BLAKE3 tree hash for integrity checking",
+            "example": "d41d8cd98f00b204e9800998ecf8427e"
+          }
+        },
+        "description": "File metadata"
       },
       "FileDelete": {
         "type": "object",
