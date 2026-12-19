@@ -897,6 +897,42 @@ model UserConfig {
   bots: string[];
 }
 
+@doc("Metadata for a full-access API key. The credential itself is only returned at creation.")
+model UserAPIKey {
+  @doc("Unique key identifier")
+  id: string;
+
+  @doc("User-provided name for this key")
+  name: string;
+
+  @doc("Creation timestamp")
+  createdAt: utcDateTime;
+
+  @doc("Most recent successful API use, if any")
+  lastUsedAt?: utcDateTime;
+
+  @doc("IP address recorded on the most recent successful API use")
+  lastUsedIp?: string;
+
+  @doc("User-Agent recorded on the most recent successful API use")
+  lastUsedUserAgent?: string;
+}
+
+@doc("Name for a new API key")
+model UserAPIKeyCreate {
+  @minLength(1)
+  @maxLength(64)
+  name: string;
+}
+
+@doc("Full-access API keys. They are not scope-limited; the credential is only returned at creation.")
+model UserAPIKeyCreated {
+  ...UserAPIKey;
+
+  @doc("Access-token-compatible credential. Store it securely; it is not returned again.")
+  token: string;
+}
+
 @route("/users")
 @tag("Users")
 @useAuth(ApiAuth)
@@ -950,6 +986,21 @@ interface Users {
   @get
   @summary("List user sessions")
   listSessions(): UserSession[] | Error;
+
+  @route("/api-keys")
+  @get
+  @summary("List API keys")
+  listApiKeys(): UserAPIKey[] | Error;
+
+  @route("/api-keys")
+  @post
+  @summary("Create a full-access API key")
+  createApiKey(@body body: UserAPIKeyCreate): UserAPIKeyCreated | Error;
+
+  @route("/api-keys/{id}")
+  @delete
+  @summary("Revoke an API key")
+  revokeApiKey(@path id: string): NoContentResponse | Error;
 
   @route("/bots")
   @post

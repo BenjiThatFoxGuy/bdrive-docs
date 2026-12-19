@@ -2394,6 +2394,139 @@
         ]
       }
     },
+    "/users/api-keys": {
+      "get": {
+        "operationId": "Users_listApiKeys",
+        "summary": "List API keys",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/UserAPIKey"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Users"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ]
+      },
+      "post": {
+        "operationId": "Users_createApiKey",
+        "summary": "Create a full-access API key",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserAPIKeyCreated"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Users"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserAPIKeyCreate"
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/users/api-keys/{id}": {
+      "delete": {
+        "operationId": "Users_revokeApiKey",
+        "summary": "Revoke an API key",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful."
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Users"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ]
+      }
+    },
     "/users/bots": {
       "post": {
         "operationId": "Users_addBots",
@@ -4638,6 +4771,99 @@
           }
         },
         "description": "Statistics about the upload"
+      },
+      "UserAPIKey": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "createdAt"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique key identifier"
+          },
+          "name": {
+            "type": "string",
+            "description": "User-provided name for this key"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Creation timestamp"
+          },
+          "lastUsedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Most recent successful API use, if any"
+          },
+          "lastUsedIp": {
+            "type": "string",
+            "description": "IP address recorded on the most recent successful API use"
+          },
+          "lastUsedUserAgent": {
+            "type": "string",
+            "description": "User-Agent recorded on the most recent successful API use"
+          }
+        },
+        "description": "Metadata for a full-access API key. The credential itself is only returned at creation."
+      },
+      "UserAPIKeyCreate": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "description": "Name for a new API key"
+      },
+      "UserAPIKeyCreated": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "createdAt",
+          "token"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Unique key identifier"
+          },
+          "name": {
+            "type": "string",
+            "description": "User-provided name for this key"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Creation timestamp"
+          },
+          "lastUsedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Most recent successful API use, if any"
+          },
+          "lastUsedIp": {
+            "type": "string",
+            "description": "IP address recorded on the most recent successful API use"
+          },
+          "lastUsedUserAgent": {
+            "type": "string",
+            "description": "User-Agent recorded on the most recent successful API use"
+          },
+          "token": {
+            "type": "string",
+            "description": "Access-token-compatible credential. Store it securely; it is not returned again."
+          }
+        },
+        "description": "Full-access API keys. They are not scope-limited; the credential is only returned at creation."
       },
       "UserConfig": {
         "type": "object",
