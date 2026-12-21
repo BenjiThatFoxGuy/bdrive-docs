@@ -24,6 +24,9 @@
       "name": "Events"
     },
     {
+      "name": "Activity"
+    },
+    {
       "name": "Version"
     },
     {
@@ -34,6 +37,108 @@
     }
   ],
   "paths": {
+    "/activity": {
+      "get": {
+        "operationId": "Activity_snapshot",
+        "summary": "Get current activity",
+        "description": "Return the authenticated user's currently active transfers and cache statistics. No activity history is stored.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ActivitySnapshot"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Activity"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ]
+      }
+    },
+    "/activity/stream": {
+      "get": {
+        "operationId": "Activity_stream",
+        "summary": "Stream current activity",
+        "description": "Authenticated, user-scoped Server-Sent Events stream. The initial and subsequent data events contain ActivitySnapshot JSON. Progress updates are throttled; completed operations disappear immediately and errors are transient.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "headers": {
+              "Cache-Control": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "no-cache"
+                  ]
+                }
+              },
+              "Connection": {
+                "required": true,
+                "schema": {
+                  "type": "string",
+                  "enum": [
+                    "keep-alive"
+                  ]
+                }
+              }
+            },
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Activity"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ]
+      }
+    },
     "/auth/login": {
       "post": {
         "operationId": "Auth_login",
@@ -3390,6 +3495,249 @@
       }
     },
     "schemas": {
+      "ActivityCache": {
+        "type": "object",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "hit",
+              "miss",
+              "write",
+              "bypass"
+            ],
+            "description": "The route used for this operation"
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "memory",
+              "disk"
+            ],
+            "description": "Cache tier used when applicable"
+          }
+        },
+        "description": "Cache route and usage information"
+      },
+      "ActivityCacheStats": {
+        "type": "object",
+        "required": [
+          "memory",
+          "disk",
+          "overBudget"
+        ],
+        "properties": {
+          "memory": {
+            "$ref": "#/components/schemas/ActivityCacheTierStats"
+          },
+          "disk": {
+            "$ref": "#/components/schemas/ActivityCacheTierStats"
+          },
+          "overBudget": {
+            "type": "boolean"
+          }
+        },
+        "description": "Current cache usage and soft-limit state"
+      },
+      "ActivityCacheTierStats": {
+        "type": "object",
+        "required": [
+          "bytes",
+          "maxBytes",
+          "entries",
+          "hits",
+          "misses",
+          "evictions"
+        ],
+        "properties": {
+          "bytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maxBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "entries": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hits": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "misses": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "evictions": {
+            "type": "integer",
+            "format": "int64"
+          }
+        },
+        "description": "Current usage of a file-cache tier"
+      },
+      "ActivityKind": {
+        "type": "string",
+        "enum": [
+          "upload-part",
+          "download",
+          "stream",
+          "zip-download",
+          "upstream-thumbnail",
+          "ffmpeg"
+        ],
+        "description": "The kind of operation currently tracked by the activity monitor"
+      },
+      "ActivityOperation": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "source",
+          "phase",
+          "startedAt",
+          "bytesDone"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ActivityKind"
+          },
+          "source": {
+            "$ref": "#/components/schemas/ActivitySource"
+          },
+          "phase": {
+            "type": "string",
+            "description": "Current stage, for example staging, telegram-upload, streaming, or ffmpeg-processing"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "fileId": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "fileSize": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "uploadId": {
+            "type": "string"
+          },
+          "partNo": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "observedParts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalParts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "bytesDone": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "bytesTotal": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "userAgent": {
+            "type": "string"
+          },
+          "telegram": {
+            "$ref": "#/components/schemas/ActivityTelegram"
+          },
+          "cache": {
+            "$ref": "#/components/schemas/ActivityCache"
+          },
+          "ffmpegProgress": {
+            "type": "number",
+            "format": "float",
+            "description": "Simple FFmpeg stage or progress percentage, when available"
+          },
+          "error": {
+            "type": "string",
+            "description": "Short-lived error text; omitted after the transient error display window"
+          }
+        },
+        "description": "One live transfer or backend operation"
+      },
+      "ActivitySnapshot": {
+        "type": "object",
+        "required": [
+          "operations",
+          "cache"
+        ],
+        "properties": {
+          "operations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityOperation"
+            }
+          },
+          "cache": {
+            "$ref": "#/components/schemas/ActivityCacheStats"
+          }
+        },
+        "description": "A cache tier's current activity statistics"
+      },
+      "ActivitySource": {
+        "type": "string",
+        "enum": [
+          "web",
+          "rclone",
+          "api",
+          "file-share",
+          "unknown"
+        ],
+        "description": "Best-effort classification of the client that initiated the transfer"
+      },
+      "ActivityTelegram": {
+        "type": "object",
+        "required": [
+          "direction"
+        ],
+        "properties": {
+          "direction": {
+            "type": "string",
+            "enum": [
+              "upload",
+              "download"
+            ],
+            "description": "Whether bdrive is uploading to or downloading from Telegram"
+          },
+          "botId": {
+            "type": "string",
+            "description": "Telegram bot identifier. Bot credentials are never exposed."
+          },
+          "botUsername": {
+            "type": "string",
+            "description": "Bot username when available"
+          },
+          "channelId": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Telegram channel ID"
+          },
+          "channelName": {
+            "type": "string",
+            "description": "Cached channel name"
+          }
+        },
+        "description": "Telegram API work associated with an activity"
+      },
       "AddBots": {
         "type": "object",
         "required": [
