@@ -1214,6 +1214,124 @@ interface Events {
   } | Error;
 }
 
+@doc("The kind of operation currently tracked by the activity monitor")
+union ActivityKind {
+  uploadPart: "upload-part",
+  download: "download",
+  stream: "stream",
+  zipDownload: "zip-download",
+  upstreamThumbnail: "upstream-thumbnail",
+  ffmpeg: "ffmpeg",
+}
+
+@doc("Best-effort classification of the client that initiated the transfer")
+union ActivitySource {
+  web: "web",
+  rclone: "rclone",
+  api: "api",
+  fileShare: "file-share",
+  unknownSource: "unknown",
+}
+
+@doc("Telegram API work associated with an activity")
+model ActivityTelegram {
+  @doc("Whether bdrive is uploading to or downloading from Telegram")
+  direction: "upload" | "download";
+
+  @doc("Telegram bot identifier. Bot credentials are never exposed.")
+  botId?: string;
+
+  @doc("Bot username when available")
+  botUsername?: string;
+
+  @doc("Telegram channel ID")
+  channelId?: int64;
+
+  @doc("Cached channel name")
+  channelName?: string;
+}
+
+@doc("Cache route and usage information")
+model ActivityCache {
+  @doc("The route used for this operation")
+  action: "hit" | "miss" | "write" | "bypass";
+
+  @doc("Cache tier used when applicable")
+  tier?: "memory" | "disk";
+}
+
+@doc("Current usage of a file-cache tier")
+model ActivityCacheTierStats {
+  bytes: int64;
+  maxBytes: int64;
+  entries: int32;
+  hits: int64;
+  misses: int64;
+  evictions: int64;
+}
+
+@doc("Current cache usage and soft-limit state")
+model ActivityCacheStats {
+  memory: ActivityCacheTierStats;
+  disk: ActivityCacheTierStats;
+  overBudget: boolean;
+}
+
+@doc("One live transfer or backend operation")
+model ActivityOperation {
+  id: string;
+  kind: ActivityKind;
+  source: ActivitySource;
+  @doc("Current stage, for example staging, telegram-upload, streaming, or ffmpeg-processing")
+  phase: string;
+  startedAt: utcDateTime;
+  fileId?: string;
+  fileName?: string;
+  fileSize?: int64;
+  uploadId?: string;
+  partNo?: int32;
+  observedParts?: int32;
+  totalParts?: int32;
+  bytesDone: int64;
+  bytesTotal?: int64;
+  userAgent?: string;
+  telegram?: ActivityTelegram;
+  cache?: ActivityCache;
+  @doc("Simple FFmpeg stage or progress percentage, when available")
+  ffmpegProgress?: float32;
+  @doc("Short-lived error text; omitted after the transient error display window")
+  error?: string;
+}
+
+@doc("A cache tier's current activity statistics")
+model ActivitySnapshot {
+  operations: ActivityOperation[];
+  cache: ActivityCacheStats;
+}
+
+@route("/activity")
+@tag("Activity")
+@useAuth(ApiAuth)
+interface Activity {
+  @route("")
+  @get
+  @summary("Get current activity")
+  @doc("Return the authenticated user's currently active transfers and cache statistics. No activity history is stored.")
+  snapshot(): ActivitySnapshot | Error;
+
+  @route("/stream")
+  @get
+  @summary("Stream current activity")
+  @doc("Authenticated, user-scoped Server-Sent Events stream. The initial and subsequent data events contain ActivitySnapshot JSON. Progress updates are throttled; completed operations disappear immediately and errors are transient.")
+  stream(): {
+    @statusCode statusCode: 200;
+    @header("Content-Type") contentType: "text/event-stream";
+    @header("Cache-Control") cacheControl: "no-cache";
+    @header("Connection") connection: "keep-alive";
+    @body body: string;
+  } | Error;
+}
+
 model ApiVersion {
   @doc("API version")
   @example("1.0.0")
