@@ -1253,6 +1253,9 @@ model ActivityTelegram {
 
 @doc("Cache route and usage information")
 model ActivityCache {
+  @doc("Whether this is the read cache or upload staging cache")
+  cache: "read" | "upload-staging";
+
   @doc("The route used for this operation")
   action: "hit" | "miss" | "write" | "bypass";
 
@@ -1264,17 +1267,21 @@ model ActivityCache {
 model ActivityCacheTierStats {
   bytes: int64;
   maxBytes: int64;
+  reservedBytes: int64;
   entries: int32;
-  hits: int64;
-  misses: int64;
-  evictions: int64;
+  overBudget: boolean;
 }
 
-@doc("Current cache usage and soft-limit state")
-model ActivityCacheStats {
+@doc("Current usage of one file cache")
+model ActivityCacheUsage {
   memory: ActivityCacheTierStats;
   disk: ActivityCacheTierStats;
-  overBudget: boolean;
+}
+
+@doc("Current usage of the read and upload-staging caches; no historical activity is retained")
+model ActivityCacheStats {
+  read: ActivityCacheUsage;
+  uploadStaging: ActivityCacheUsage;
 }
 
 @doc("One live transfer or backend operation")
