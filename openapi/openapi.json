@@ -3498,9 +3498,18 @@
       "ActivityCache": {
         "type": "object",
         "required": [
+          "cache",
           "action"
         ],
         "properties": {
+          "cache": {
+            "type": "string",
+            "enum": [
+              "read",
+              "upload-staging"
+            ],
+            "description": "Whether this is the read cache or upload staging cache"
+          },
           "action": {
             "type": "string",
             "enum": [
@@ -3525,32 +3534,27 @@
       "ActivityCacheStats": {
         "type": "object",
         "required": [
-          "memory",
-          "disk",
-          "overBudget"
+          "read",
+          "uploadStaging"
         ],
         "properties": {
-          "memory": {
-            "$ref": "#/components/schemas/ActivityCacheTierStats"
+          "read": {
+            "$ref": "#/components/schemas/ActivityCacheUsage"
           },
-          "disk": {
-            "$ref": "#/components/schemas/ActivityCacheTierStats"
-          },
-          "overBudget": {
-            "type": "boolean"
+          "uploadStaging": {
+            "$ref": "#/components/schemas/ActivityCacheUsage"
           }
         },
-        "description": "Current cache usage and soft-limit state"
+        "description": "Current usage of the read and upload-staging caches; no historical activity is retained"
       },
       "ActivityCacheTierStats": {
         "type": "object",
         "required": [
           "bytes",
           "maxBytes",
+          "reservedBytes",
           "entries",
-          "hits",
-          "misses",
-          "evictions"
+          "overBudget"
         ],
         "properties": {
           "bytes": {
@@ -3561,24 +3565,35 @@
             "type": "integer",
             "format": "int64"
           },
+          "reservedBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
           "entries": {
             "type": "integer",
             "format": "int32"
           },
-          "hits": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "misses": {
-            "type": "integer",
-            "format": "int64"
-          },
-          "evictions": {
-            "type": "integer",
-            "format": "int64"
+          "overBudget": {
+            "type": "boolean"
           }
         },
         "description": "Current usage of a file-cache tier"
+      },
+      "ActivityCacheUsage": {
+        "type": "object",
+        "required": [
+          "memory",
+          "disk"
+        ],
+        "properties": {
+          "memory": {
+            "$ref": "#/components/schemas/ActivityCacheTierStats"
+          },
+          "disk": {
+            "$ref": "#/components/schemas/ActivityCacheTierStats"
+          }
+        },
+        "description": "Current usage of one file cache"
       },
       "ActivityKind": {
         "type": "string",
