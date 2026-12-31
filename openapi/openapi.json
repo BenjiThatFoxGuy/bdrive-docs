@@ -1218,6 +1218,89 @@
         ]
       }
     },
+    "/files/{id}/folder-thumbnail": {
+      "put": {
+        "operationId": "Files_setFolderThumbnail",
+        "summary": "Use this image as the thumbnail of the folder it is in",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful. "
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Files"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ]
+      },
+      "delete": {
+        "operationId": "Files_clearFolderThumbnail",
+        "summary": "Clear a folder's chosen thumbnail",
+        "description": "The ID may be the folder itself or any file in it.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "There is no content to send for this request, but the headers may be useful. "
+          },
+          "default": {
+            "description": "An unexpected error response.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "tags": [
+          "Files"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          },
+          {
+            "ApiKeyAuth": []
+          }
+        ]
+      }
+    },
     "/files/{id}/psd-preview": {
       "get": {
         "operationId": "Files_psdPreviewMetadata",
@@ -4371,6 +4454,20 @@
             "format": "date-time",
             "description": "Last update time",
             "readOnly": true
+          },
+          "thumbnail": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/FolderThumbnail"
+              }
+            ],
+            "description": "For folders: the image shown as the folder's thumbnail",
+            "readOnly": true
+          },
+          "generated": {
+            "type": "boolean",
+            "description": "True for files the server wrote to carry a folder thumbnail to file system clients. The web UI hides them.",
+            "readOnly": true
           }
         },
         "description": "File metadata"
@@ -4818,6 +4915,29 @@
             "123e4567-e89b-12d3-a456-426614174000"
           ]
         }
+      },
+      "FolderThumbnail": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "custom"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Image file ID"
+          },
+          "name": {
+            "type": "string",
+            "description": "Image file name"
+          },
+          "custom": {
+            "type": "boolean",
+            "description": "True when chosen by a user, false when found by naming convention"
+          }
+        },
+        "description": "The image file used as a folder's thumbnail"
       },
       "Meta": {
         "type": "object",

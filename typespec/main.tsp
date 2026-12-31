@@ -368,6 +368,26 @@ model File {
   @doc("Last update time")
   @visibility(Lifecycle.Read)
   updatedAt?: utcDateTime;
+
+  @doc("For folders: the image shown as the folder's thumbnail")
+  @visibility(Lifecycle.Read)
+  thumbnail?: FolderThumbnail;
+
+  @doc("True for files the server wrote to carry a folder thumbnail to file system clients. The web UI hides them.")
+  @visibility(Lifecycle.Read)
+  generated?: boolean;
+}
+
+@doc("The image file used as a folder's thumbnail")
+model FolderThumbnail {
+  @doc("Image file ID")
+  id: string;
+
+  @doc("Image file name")
+  name: string;
+
+  @doc("True when chosen by a user, false when found by naming convention")
+  custom: boolean;
 }
 
 @doc("Pagination metadata containing count, page information")
@@ -649,6 +669,21 @@ interface Files {
     @path id: string,
     @body body: FileUpdate,
   ): File | Error;
+
+  @route("/{id}/folder-thumbnail")
+  @put
+  @summary("Use this image as the thumbnail of the folder it is in")
+  setFolderThumbnail(@path id: string): {
+    @statusCode _: 204;
+  } | Error;
+
+  @route("/{id}/folder-thumbnail")
+  @delete
+  @summary("Clear a folder's chosen thumbnail")
+  @doc("The ID may be the folder itself or any file in it.")
+  clearFolderThumbnail(@path id: string): {
+    @statusCode _: 204;
+  } | Error;
 
   @route("/{id}/transform")
   @post
