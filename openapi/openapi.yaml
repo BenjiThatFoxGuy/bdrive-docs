@@ -3222,6 +3222,10 @@ components:
           minimum: 1
           description: Current page number in the pagination
           example: 1
+        folderThumbnail:
+          allOf:
+            - $ref: '#/components/schemas/FolderThumbnail'
+          description: Thumbnail of the folder being listed
       description: Pagination metadata containing count, page information
     Part:
       type: object

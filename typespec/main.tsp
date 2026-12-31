@@ -406,6 +406,9 @@ model Meta {
   @example(1)
   @minValue(1)
   currentPage: integer;
+
+  @doc("Thumbnail of the folder being listed")
+  folderThumbnail?: FolderThumbnail;
 }
 
 @doc("File share creation request")
