@@ -1217,6 +1217,7 @@ interface Events {
 @doc("The kind of operation currently tracked by the activity monitor")
 union ActivityKind {
   uploadPart: "upload-part",
+  uploadCommit: "upload-commit",
   download: "download",
   stream: "stream",
   zipDownload: "zip-download",
@@ -1308,12 +1309,52 @@ model ActivityOperation {
   ffmpegProgress?: float32;
   @doc("Short-lived error text; omitted after the transient error display window")
   error?: string;
+
+  @doc("Parts finished so far, for multi-part work")
+  partsDone?: int32;
+
+  @doc("Seconds since the operation last made progress")
+  idleSeconds?: int32;
+
+  @doc("Average transfer rate of the current phase")
+  bytesPerSecond?: int64;
+
+  @doc("Plain-language note, for example a Telegram flood wait or a duplicate match")
+  detail?: string;
+
+  @doc("Set once the operation has ended")
+  finishedAt?: utcDateTime;
+}
+
+@doc("Parts held by the server while it waits for the client to create the file")
+model ActivityPendingUpload {
+  uploadId: string;
+  fileName: string;
+  parts: int32;
+  bytes: int64;
+  idleSeconds: int32;
+}
+
+@doc("A long-lived Telegram connection. Bot credentials are never exposed.")
+model ActivityConnection {
+  @doc("Omitted for the user's own session")
+  botId?: string;
+  botUsername?: string;
+  state: "connecting" | "ready" | "failed";
+  inUse: int32;
+  idleSeconds: int32;
+  error?: string;
 }
 
 @doc("A cache tier's current activity statistics")
 model ActivitySnapshot {
   operations: ActivityOperation[];
   cache: ActivityCacheStats;
+
+  @doc("Recently finished and failed work, newest first. Kept in memory only.")
+  recent: ActivityOperation[];
+  pending: ActivityPendingUpload[];
+  connections: ActivityConnection[];
 }
 
 @route("/activity")
@@ -1323,7 +1364,7 @@ interface Activity {
   @route("")
   @get
   @summary("Get current activity")
-  @doc("Return the authenticated user's currently active transfers and cache statistics. No activity history is stored.")
+  @doc("Return the authenticated user's active and recent transfers, Telegram connections and cache statistics. History is held in memory only.")
   snapshot(): ActivitySnapshot | Error;
 
   @route("/stream")

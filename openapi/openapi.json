@@ -41,7 +41,7 @@
       "get": {
         "operationId": "Activity_snapshot",
         "summary": "Get current activity",
-        "description": "Return the authenticated user's currently active transfers and cache statistics. No activity history is stored.",
+        "description": "Return the authenticated user's active and recent transfers, Telegram connections and cache statistics. History is held in memory only.",
         "parameters": [],
         "responses": {
           "200": {
@@ -3595,10 +3595,48 @@
         },
         "description": "Current usage of one file cache"
       },
+      "ActivityConnection": {
+        "type": "object",
+        "required": [
+          "state",
+          "inUse",
+          "idleSeconds"
+        ],
+        "properties": {
+          "botId": {
+            "type": "string",
+            "description": "Omitted for the user's own session"
+          },
+          "botUsername": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "connecting",
+              "ready",
+              "failed"
+            ]
+          },
+          "inUse": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "idleSeconds": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "error": {
+            "type": "string"
+          }
+        },
+        "description": "A long-lived Telegram connection. Bot credentials are never exposed."
+      },
       "ActivityKind": {
         "type": "string",
         "enum": [
           "upload-part",
+          "upload-commit",
           "download",
           "stream",
           "zip-download",
@@ -3685,15 +3723,73 @@
           "error": {
             "type": "string",
             "description": "Short-lived error text; omitted after the transient error display window"
+          },
+          "partsDone": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Parts finished so far, for multi-part work"
+          },
+          "idleSeconds": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Seconds since the operation last made progress"
+          },
+          "bytesPerSecond": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Average transfer rate of the current phase"
+          },
+          "detail": {
+            "type": "string",
+            "description": "Plain-language note, for example a Telegram flood wait or a duplicate match"
+          },
+          "finishedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Set once the operation has ended"
           }
         },
         "description": "One live transfer or backend operation"
+      },
+      "ActivityPendingUpload": {
+        "type": "object",
+        "required": [
+          "uploadId",
+          "fileName",
+          "parts",
+          "bytes",
+          "idleSeconds"
+        ],
+        "properties": {
+          "uploadId": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          },
+          "parts": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "bytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "idleSeconds": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "description": "Parts held by the server while it waits for the client to create the file"
       },
       "ActivitySnapshot": {
         "type": "object",
         "required": [
           "operations",
-          "cache"
+          "cache",
+          "recent",
+          "pending",
+          "connections"
         ],
         "properties": {
           "operations": {
@@ -3704,6 +3800,25 @@
           },
           "cache": {
             "$ref": "#/components/schemas/ActivityCacheStats"
+          },
+          "recent": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityOperation"
+            },
+            "description": "Recently finished and failed work, newest first. Kept in memory only."
+          },
+          "pending": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityPendingUpload"
+            }
+          },
+          "connections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ActivityConnection"
+            }
           }
         },
         "description": "A cache tier's current activity statistics"
