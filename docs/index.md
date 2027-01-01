@@ -20,9 +20,14 @@ Modern and intuitive user interface:
 - Clean and intuitive file navigation
 
 ### 🔄 Rclone Integration
-Seamless integration with Rclone for enhanced functionality:
+
+> [!WARNING]
+> Use [bclone](https://github.com/BenjiThatFoxGuy/bclone) with BDrive. It is the only client guaranteed to be fully compatible with BDrive's changes.
+> OpenList has seemed to work fine so far, but with the deduplication and local file caching changes that is no longer as certain. A fork of OpenList, to bring compatibility up to spec and add some opinionated changes, is planned (TBD).
+
+Mount and sync with bclone, BDrive's rclone fork:
 - Mount as a standard remote storage
-- Use familiar Rclone commands
+- Use familiar rclone commands
 - Sync with other cloud storage services
 - Set up automated backups
 - Cross-platform file management

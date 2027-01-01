@@ -1,20 +1,18 @@
-# Setting Up BDrive with Rclone
+# Setting Up BDrive with bclone
 
-BDrive integrates with rclone, allowing you to use your Telegram storage with familiar rclone commands and features.
+> [!WARNING]
+> Use [bclone](https://github.com/BenjiThatFoxGuy/bclone) with BDrive. It is the only client guaranteed to be fully compatible with BDrive's changes.
+> OpenList has seemed to work fine so far, but with the deduplication and local file caching changes that is no longer as certain. A fork of OpenList, to bring compatibility up to spec and add some opinionated changes, is planned (TBD).
+
+[bclone](https://github.com/BenjiThatFoxGuy/bclone) is an rclone fork with a
+BDrive backend (type `teldrive`). Commands and configuration work as in rclone.
 
 ## Installation
 
-Install the BDrive rclone remote using one of these methods:
-
-::: code-group
-```sh [macOS/Linux (curl)]
-curl -sSL instl.vercel.app/rclone | bash
-```
-
-```powershell [PowerShell/cmd.exe]
-powershell -c "irm https://instl.vercel.app/rclone?platform=windows|iex"
-```
-:::
+Download the zip, `.deb` or `.rpm` for your platform from the
+[latest release](https://github.com/BenjiThatFoxGuy/bclone/releases/latest), or
+use the container image `ghcr.io/benjithatfoxguy/bclone:latest`. The binary is
+`bclone`.
 
 ## Feature Compatibility
 
@@ -36,14 +34,14 @@ For more information about rclone commands and features, visit the [official rcl
 
 ## Configuration Options
 
-Configure rclone under the `[teldrive]` section in your rclone config file:
+Configure a `[teldrive]` section in your bclone config file (`bclone config file` prints its path):
 
 | Option | Description |
 |--------|-------------|
 | **`type`** | Must be "teldrive" |
 | **`api_host`** | Host address of BDrive API (default: "http://localhost:8080") |
 | **`access_token`** | An [API key](/docs/guides/administration#api-keys), or the session token from cookies |
-| **`chunk_size`** | Maximum size for file chunks (default: "500M", max: "2GB") |
+| **`chunk_size`** | Maximum size for file chunks (default: "512M", max: "2GB") |
 | **`upload_concurrency`** | Number of concurrent uploads (default: 4) |
 | **`encrypt_files`** | Enable file encryption (default: false) |
 | **`random_chunk_name`** | Use random names for file chunks (default: true) |
@@ -56,7 +54,7 @@ Configure rclone under the `[teldrive]` section in your rclone config file:
 type = "teldrive"
 api_host = "http://localhost:8080"
 access_token = "your_api_key_here"
-chunk_size = "500M"
+chunk_size = "512M"
 upload_concurrency = 4
 encrypt_files = false
 random_chunk_name = true

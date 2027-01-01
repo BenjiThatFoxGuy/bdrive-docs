@@ -30,7 +30,7 @@ are removed. Tokens that are only rate limited or unreachable are kept and liste
 ## API keys
 
 You can use an API key in place of a session token: anywhere a client wants the
-`access_token` cookie value (rclone, OpenList and so on), or as a bearer token.
+`access_token` cookie value (bclone, OpenList and so on), or as a bearer token.
 Compatibility with session tokens is best effort, but unlike them a key is stable:
 it does not expire or change.
 
@@ -46,6 +46,10 @@ the session that created a key also revokes it.
 ```sh
 curl -H "Authorization: Bearer $BDRIVE_KEY" "https://drive.example.com/api/files?path=/"
 ```
+
+> [!WARNING]
+> Use [bclone](https://github.com/BenjiThatFoxGuy/bclone) with BDrive. It is the only client guaranteed to be fully compatible with BDrive's changes.
+> OpenList has seemed to work fine so far, but with the deduplication and local file caching changes that is no longer as certain. A fork of OpenList, to bring compatibility up to spec and add some opinionated changes, is planned (TBD).
 
 ## Activity
 

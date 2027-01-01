@@ -2,7 +2,7 @@
 
 BDrive can keep a copy of your files locally so a file that is requested again
 is not downloaded from Telegram a second time. It does not matter which client
-asks: the web UI, the API, rclone, or thumbnail generation all share the same
+asks: the web UI, the API, bclone, or thumbnail generation all share the same
 cache.
 
 The cache is **off by default**.

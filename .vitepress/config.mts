@@ -45,7 +45,7 @@ export default defineConfig({
           { text: 'Deploy with Caddy and Cloudflare', link: '/docs/guides/caddy-cloudflare.md' },
           { text: 'Deploy with Nginx', link: '/docs/guides/nginx-setup.md' },
           { text: 'Database Backup', link: '/docs/guides/db-backup.md' },
-          { text: 'Setup with Rclone', link: '/docs/guides/rclone.md' },
+          { text: 'Setup with bclone', link: '/docs/guides/rclone.md' },
           { text: 'Use with Media Servers', link: '/docs/guides/jellyfin.md' },
           { text: 'Android using Termux', link: '/docs/guides/teldrive-on-android.md' },
         ]

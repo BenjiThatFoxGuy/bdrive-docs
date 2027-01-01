@@ -11,7 +11,11 @@ If you experience buffering issues, enable multi-threaded options to significant
 concurrency = 6
 buffers = 20
 ```
-For Rclone use these options:
+> [!WARNING]
+> Use [bclone](https://github.com/BenjiThatFoxGuy/bclone) with BDrive. It is the only client guaranteed to be fully compatible with BDrive's changes.
+> OpenList has seemed to work fine so far, but with the deduplication and local file caching changes that is no longer as certain. A fork of OpenList, to bring compatibility up to spec and add some opinionated changes, is planned (TBD).
+
+For bclone use these options:
 ```
 --vfs-read-chunk-size=32M
 --vfs-read-chunk-streams=4
@@ -61,7 +65,7 @@ encryption-key = "your-key"
 You can generate a secure random encryption key using the [key generator tool](/docs/getting-started/usage.md#generate-secret-keys) in the usage guide.
 
 > [!NOTE]
-> - Add `encrypt_files = true` in your rclone config when enabling encryption
+> - Add `encrypt_files = true` in your bclone config when enabling encryption
 > - Store your encryption key securely - you can't recover files without it
 > - BDrive's encryption is more secure than rclone's crypt implementation as it generates a random salt for each file part rather than using the same salt for all files
 > - Enabling encryption in BDrive makes the UI fully compatible with encrypted files

@@ -24,7 +24,7 @@ features:
     details: Modern and intuitive user interface.
   - icon: 🔄
     title: Rclone Integration
-    details: Seamless integration with Rclone for enhanced functionality.
+    details: Mount and sync with bclone, BDrive's rclone fork.
   - icon: 🔐
     title: Robust Encryption
     details: Protect Files with Robust Encryption.

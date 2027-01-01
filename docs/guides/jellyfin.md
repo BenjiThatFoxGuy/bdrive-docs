@@ -1,19 +1,23 @@
 # Using BDrive with Media Servers (Plex/Jellyfin/Emby)
 
+> [!WARNING]
+> Use [bclone](https://github.com/BenjiThatFoxGuy/bclone) with BDrive. It is the only client guaranteed to be fully compatible with BDrive's changes.
+> OpenList has seemed to work fine so far, but with the deduplication and local file caching changes that is no longer as certain. A fork of OpenList, to bring compatibility up to spec and add some opinionated changes, is planned (TBD).
+
 This guide explains how to integrate BDrive with popular media server applications like Plex, Jellyfin, and Emby to create your own streaming media solution.
 
 **Important:** Complete the BDrive setup before following this guide.
 
 ## Install Docker Volume Plugin
 
-First, install the rclone Docker volume plugin to mount your BDrive storage:
+First, install the bclone Docker volume plugin to mount your BDrive storage:
 
 ```bash
-docker plugin install ghcr.io/tgdrive/docker-volume-rclone --alias rclone --grant-all-permissions args="--allow-other" config=/etc/rclone cache=/var/cache
+docker plugin install ghcr.io/benjithatfoxguy/docker-volume-rclone:latest --alias rclone --grant-all-permissions args="--allow-other" config=/etc/rclone cache=/var/cache
 ```
 
 > [!NOTE]
-> If you're using a different architecture, find all plugin tags [here](https://github.com/tgdrive/rclone/pkgs/container/docker-volume-rclone). Adjust the rclone cache and config directory paths accordingly.
+> `latest` is amd64. For arm64 use an `arm64-<version>` tag from the [plugin tags](https://github.com/BenjiThatFoxGuy/bclone/pkgs/container/docker-volume-rclone). Adjust the rclone cache and config directory paths accordingly.
 
 ## Setting Up Jellyfin
 
