@@ -48,7 +48,6 @@ encryption-key = "your-encryption-key"
 > [!NOTE]  
 > - For local database connection strings, refer to the [prerequisites guide](/docs/getting-started/prerequisites#creating-a-local-posgtres-instance-using-docker)
 > - For advanced configuration options, see the [CLI reference](/docs/cli/run.md)
-> - View a complete sample configuration at the [GitHub repository](https://github.com/BenjiThatFoxGuy/bdrive/blob/main/config.sample.toml)
 
 ## Generate Secret Keys
 
@@ -75,7 +74,7 @@ services:
      - postgres
     volumes:
       - ./config.toml:/config.toml
-      - ./storage.db:/storage.db
+      - ./cache:/var/cache/teldrive   # upload staging and file cache
     ports:
       - 8080:8080
 networks:
@@ -87,7 +86,6 @@ networks:
 Start BDrive:
 ```sh
 # Remove networks block from docker-compose.yml if using Supabase
-touch storage.db
 docker compose up -d
 ```
 
@@ -112,22 +110,8 @@ You can also place your config at `$HOME/.teldrive/config.toml` to run BDrive fr
 > - If you're stuck on the login screen, your system clock may be out of sync. Telegram requires accurate time synchronization to prevent dropped packets. See the [MTProto documentation](https://core.telegram.org/mtproto#time-synchronization) for details.
 > - You can enable automatic time synchronization by setting `ntp = true` in your config's `[tg]` section or using the `--tg-ntp` CLI flag.
 
-## Recovering uploads and checking existing files
+## Next
 
-Open **Settings > Server > Upload Recovery**. Stalled uploads and saved files are separate lists. Recent part uploads can take an hour to appear in the stalled list. Download staged bytes before abandoning a session. Abandon permanently discards that session.
-
-A pending upload accepted by an older server can resume at startup if its original placeholder, staged content and expected size agree. Retry uses the original file ID, not a name match. Without a recorded destination, Retry saves a separate `recovered-partial-` file. Check its size against the original.
-
-Under **Check existing files**, an admin can examine their own files:
-
-1. **Quick scan** checks the database for invalid records such as message ID zero. It skips inline metadata files and empty files.
-2. **Check Telegram** also checks message availability and part sizes. It can take much longer. Neither scan changes file records. An unavailable Telegram connection does not prove file loss.
-3. Select files and confirm **Verify and repair**. The server reads candidate bytes from saved upload records or another copy of the same size and hash. Only a matching content hash can replace the stored message IDs. File IDs, names, folders and shares stay intact. If the record changed after the scan, scan again.
-
-A scan is not a full backup or a byte-by-byte audit. If no verified copy exists or the original hash is missing, re-upload from a trusted original. Repair does not delete Telegram messages.
-
-## Server settings
-
-- `jwt.admin-users`: Telegram usernames that can change instance-wide settings or run file checks. With an empty list the first registered user is the admin.
-- `tg.uploads.commit-parallel`: maximum number of parts sent concurrently per file (default `4`).
-- `tg.uploads.commit-wait`: time to wait for a completed file (default `80s`). A `503` saying the file is still being committed means the server is working. Retry the same create or update with the same upload ID. After a restart, retry to resume a partially sent file.
+- [Uploads](/docs/guides/uploads): staging, duplicates, upload by bot, recovery
+- [Managing files](/docs/guides/files), [sharing](/docs/guides/sharing) and [previews](/docs/guides/file-previews)
+- [Accounts and server](/docs/guides/administration): admins, account routing, API keys

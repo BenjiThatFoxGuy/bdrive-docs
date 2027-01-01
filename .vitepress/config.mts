@@ -48,8 +48,18 @@ export default defineConfig({
           { text: 'Setup with Rclone', link: '/docs/guides/rclone.md' },
           { text: 'Use with Media Servers', link: '/docs/guides/jellyfin.md' },
           { text: 'Android using Termux', link: '/docs/guides/teldrive-on-android.md' },
+        ]
+      },
+      {
+        text: 'Features',
+        collapsed: false,
+        items: [
+          { text: 'Uploads', link: '/docs/guides/uploads.md' },
+          { text: 'Managing Files', link: '/docs/guides/files.md' },
+          { text: 'Sharing', link: '/docs/guides/sharing.md' },
           { text: 'File Previews', link: '/docs/guides/file-previews.md' },
           { text: 'Local File Cache', link: '/docs/guides/file-cache.md' },
+          { text: 'Accounts and Server', link: '/docs/guides/administration.md' },
         ]
       },
       {

@@ -8,8 +8,8 @@ If you experience buffering issues, enable multi-threaded options to significant
 
 ```toml
 [tg.stream]
-multi-threads = 6
-stream-buffers = 20
+concurrency = 6
+buffers = 20
 ```
 For Rclone use these options:
 ```
@@ -20,7 +20,7 @@ For Rclone use these options:
 
 > [!NOTE] 
 > - You may not need this if your telegram dc is close to your location.
-> - Keep `multi-threads` value at 8 or lower to prevent excessive CPU usage.
+> - Keep `concurrency` at 8 or lower to prevent excessive CPU usage.
 > - You can tweak these params to find the best performance for your connection.Don't set `vfs-read-chunk-size` too high, as it may cause buffering issues.
 
 ## Stream errors and startup recovery
@@ -108,7 +108,15 @@ docker compose up -d
 
 For better performance:
 - Deploy imgproxy behind Cloudflare or another web server with caching
-- Enter the URL of your deployed resizer service in the BDrive UI settings
+- Point BDrive at your deployed resizer, either in the config or, as an [admin](/docs/guides/administration#admin-users), in the UI settings
+
+```toml
+[server]
+resizer-host = "https://imgproxy.example.com"
+```
+
+The config value takes priority and locks the setting in the UI. The resizer must
+be able to reach your BDrive instance.
 
 ## Zip Downloads
 
@@ -123,7 +131,7 @@ This is on by default. Only set these if you want to change that:
 enable-archive-browsing = true
 enable-zip-browsing = false
 enable-cbz-browsing = true
-enable-unitypkg-browsing = true
+enable-unity-pkg-browsing = true
 enable-zip-download = true
 zip-max-files = 10000
 zip-max-size = 0
@@ -134,7 +142,7 @@ zip-max-concurrent = 4
   Turning this off disables all archive browsing regardless of the per-format flags below.
 - `enable-zip-browsing` — enable zip virtual folder browsing. Off by default.
 - `enable-cbz-browsing` — enable the CBZ comic reader with ComicInfo.xml metadata.
-- `enable-unitypkg-browsing` — enable Unity package virtual folder browsing.
+- `enable-unity-pkg-browsing` — enable Unity package virtual folder browsing.
 - `enable-zip-download` — turn the zip download feature off entirely. The **Download as Zip** action
   disappears from the UI, and both zip endpoints return `403`.
 - `zip-max-files` — reject a request that would bundle more than this many files. Set `0` for no

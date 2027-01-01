@@ -11,7 +11,7 @@ same folder.
 |------|-----------|-------|
 | Images | `jpg`, `jpeg`, `png`, `gif`, `webp` | Scaled to fit |
 | Photoshop | `psd` | Layer toggling — see below |
-| PDF | `pdf` | |
+| PDF | `pdf` | PDF.js, served by BDrive itself |
 | Office | `doc`, `docx`, `ppt`, `pptx`, `xls`, `xlsx` | Rendered by an external viewer |
 | Video | `mp4`, `mkv`, `mov`, `webm`, `avi`, `flv`, `wmv`, `m3u8` | Streamed with range requests; thumbnail generated on first view |
 | Audio | `mp3`, `m4a`, `aac`, `wav`, `ogg`, `oga`, `opus`, `flac` | |
@@ -80,6 +80,19 @@ previewed at all.
 
 `.psb` (Large Document Format) files are not supported.
 
+### Server rendering
+
+The server renders the preview instead when the browser cannot reproduce the
+file's blend modes, or is not Chrome or Firefox. To always render on the server:
+
+```toml
+[files]
+preview-server-mode = true
+```
+
+Server rendering needs a Linux server and accepts files up to 512 MB. The limits
+table above applies to in-browser rendering.
+
 ## 3D Models
 
 Clicking a 3D model file opens an interactive viewer built on three.js. The model
@@ -118,7 +131,7 @@ and per-format flags:
 | `files.enable-archive-browsing` | `true` | Master switch for all archive browsing. When `false`, all archive endpoints return 403 regardless of per-format flags. |
 | `files.enable-zip-browsing` | `false` | Enable zip virtual folder browsing |
 | `files.enable-cbz-browsing` | `true` | Enable CBZ comic reader |
-| `files.enable-unitypkg-browsing` | `true` | Enable Unity package browsing |
+| `files.enable-unity-pkg-browsing` | `true` | Enable Unity package browsing |
 
 Each format requires both the master switch **and** its own flag to be enabled.
 Zip browsing defaults to off because processing arbitrary zip archives is heavier
@@ -213,44 +226,20 @@ a reconstructed directory listing.
 
 Packages larger than 500 MB are available for download but cannot be browsed.
 
-## Video thumbnails
+## Thumbnails
 
-Video files display a thumbnail in the file browser. The first time a video's
-thumbnail is requested, the server downloads the file, extracts a single frame
-with ffmpeg, and uploads the resulting JPEG back to the same Telegram channel as
-the original media. Subsequent requests serve the cached thumbnail directly.
+Grid view thumbnails for images, videos, PSD files and folders all go through an
+imgproxy-compatible [resizer](/docs/getting-started/advanced#using-a-thumbnail-resizer).
+Without one, there are no thumbnails.
 
-Thumbnails are served through imgproxy at `/api/files/thumb/{id}`, so the same
-resizer host and width settings that apply to image thumbnails also apply here.
+Video and PSD thumbnails are generated on first view, stored in the same Telegram
+channel as the file, and encrypted if the file is.
 
-### Requirements
+Video frames are extracted with ffmpeg, which the official Docker image includes.
 
-- **ffmpeg** must be available in the container or on `PATH`. The official Docker
-  image (`ghcr.io/benjithatfoxguy/bdrive`) includes ffmpeg.
-- An **imgproxy** instance must be configured (`resizerHost` setting).
+- Set `server.base-url` so ffmpeg can read just the parts of the video it needs over HTTP.
+- Without it, and for encrypted files or share visitors, the server downloads the whole video first.
+- At most two ffmpeg processes run at once, each with a 2 minute timeout.
 
-### Encryption
-
-When the original video is stored encrypted, the generated thumbnail is also
-encrypted before being uploaded to Telegram. The server decrypts the thumbnail
-transparently when serving it to imgproxy.
-
-### Limits
-
-| Limit | Value |
-|-------|-------|
-| Maximum video size for thumbnails | 500 MB |
-| Concurrent ffmpeg processes | 2 |
-| ffmpeg timeout | 30 seconds |
-
-Videos larger than 500 MB are streamed normally but do not get a thumbnail.
-Thumbnail generation runs at most two ffmpeg processes at a time to avoid
-overloading the server.
-
-### Cache invalidation
-
-Cached thumbnails are automatically deleted when a file's content is replaced
-(e.g. re-uploading to the same file entry). They are also cleaned up by the
-periodic file-deletion cron job: when a file is permanently deleted, its
-thumbnail message is removed from the Telegram channel alongside the file's
-own part messages.
+A thumbnail is regenerated after the file's content changes and removed when the
+file is permanently deleted.
