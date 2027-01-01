@@ -47,7 +47,7 @@ to **Skip**, **Cancel**, **Overwrite** or **Rename**.
 
 Files such as `.DS_Store`, `._*`, `desktop.ini`, `.directory`, `Thumbs.db` and
 `Zone.Identifier` streams, up to 1 MiB, are stored in the database instead of
-Telegram. They still appear in listings, so bclone mounts behave normally.
+Telegram. They still appear in listings, so [bclone](https://github.com/BenjiThatFoxGuy/bclone) mounts behave normally.
 
 ## Upload by bot
 

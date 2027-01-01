@@ -30,7 +30,7 @@ are removed. Tokens that are only rate limited or unreachable are kept and liste
 ## API keys
 
 You can use an API key in place of a session token: anywhere a client wants the
-`access_token` cookie value (bclone, OpenList and so on), or as a bearer token.
+`access_token` cookie value ([bclone](https://github.com/BenjiThatFoxGuy/bclone), OpenList and so on), or as a bearer token.
 Compatibility with session tokens is best effort, but unlike them a key is stable:
 it does not expire or change.
 

@@ -2,7 +2,7 @@
 
 This guide sets up scheduled backups of your BDrive database with
 [bclone-backup](https://github.com/BenjiThatFoxGuy/bclone-backup), which is
-maintained alongside BDrive and ships bclone. Backups can go to any storage
+maintained alongside BDrive and ships [bclone](https://github.com/BenjiThatFoxGuy/bclone). Backups can go to any storage
 provider bclone supports.
 
 ## Prerequisites
