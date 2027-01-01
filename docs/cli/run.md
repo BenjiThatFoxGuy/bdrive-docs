@@ -1,155 +1,264 @@
-# Command Line Options
+# run
 
-BDrive offers various command line options to customize its behavior and performance. Below are the available options categorized by function.
+```sh
+teldrive run [-c config.toml]
+```
 
-### Cache Options
-**`--cache-max-size`** (default: 10485760)  
-Maximum cache size in bytes for in-memory storage.
+Without `-c`, BDrive reads `$HOME/.teldrive/config.toml`, then `./config.toml`.
+Environment variables override the file, and flags override both.
 
-**`--cache-redis-addr`**  
-Redis server address for caching (e.g., "localhost:6379").
+Every option can be set three ways. For `files.cache.enabled`:
 
-**`--cache-redis-pass`**  
-Password for Redis server authentication.
+| Source | Form |
+|--------|------|
+| Config file | `enabled = true` under `[files.cache]` |
+| Environment | `TELDRIVE_FILES_CACHE_ENABLED=true` |
+| Flag | `--files-cache-enabled` |
 
-### Config
-**`-c, --config`** (default: $HOME/.teldrive/config.toml)  
-Path to your configuration file.
+Durations take `s`, `m`, `h` or `d`. `db.data-source` and `jwt.secret` are required.
 
-### Cronjob Options
-**`--cronjobs-enable`** (default: true)  
-Enable or disable background cron jobs.
+## Server
 
-**`--cronjobs-clean-files-interval`** (default: 1h)  
-How often to clean up deleted files.
+`[server]`
 
-**`--cronjobs-clean-uploads-interval`** (default: 12h)  
-How often to clean incomplete uploads.
+| Key | Default | Description |
+|-----|---------|-------------|
+| `base-url` |  | Fully-qualified base URL of the main app (e.g. https://drive.example.com), used to build absolute redirect targets from the shortlink resolver listener. Required when shortlinks.enabled is true. |
+| `enable-pprof` | `false` | Enable pprof debugging endpoints |
+| `graceful-shutdown` | `10s` | Grace period for server shutdown |
+| `port` | `8080` | HTTP port for the server to listen on |
+| `read-timeout` | `1h` | Maximum duration for reading entire request |
+| `resizer-host` |  | Base URL of the imgproxy/image resizer instance for thumbnails (e.g. https://imgproxy.example.com). Exposed via /config so all clients use the same resizer. |
+| `write-timeout` | `1h` | Maximum duration for writing response |
 
-**`--cronjobs-folder-size-interval`** (default: 2h)  
-How often to update folder size calculations.
+## Authentication
 
-### Database Options
-**`--db-data-source`**  
-Database connection string (required).
+`[jwt]`
 
-**`--db-log-level`** (default: info)  
-Database logging verbosity level.
+| Key | Default | Description |
+|-----|---------|-------------|
+| `admin-users` |  | Usernames that may change instance-wide settings; empty means the first user who signed up |
+| `allowed-users` |  | List of allowed usernames |
+| `secret` |  | JWT signing secret key |
+| `session-time` | `30d` | JWT token validity duration |
 
-**`--db-pool-enable`** (default: true)  
-Enable database connection pooling for better performance.
+## Database pool
 
-**`--db-pool-max-idle-connections`** (default: 25)  
-Maximum number of idle connections in the pool.
+`[db.pool]`
 
-**`--db-pool-max-lifetime`** (default: 10m)  
-Maximum lifetime of a connection in the pool.
+| Key | Default | Description |
+|-----|---------|-------------|
+| `enable` | `true` | Enable connection pooling |
+| `max-idle-connections` | `25` | Maximum number of idle connections |
+| `max-lifetime` | `10m` | Maximum connection lifetime |
+| `max-open-connections` | `25` | Maximum number of open connections |
 
-**`--db-pool-max-open-connections`** (default: 25)  
-Maximum number of open connections.
+## Database
 
-**`--db-prepare-stmt`** (default: true)  
-Enable prepared statements for better performance.
+`[db]`
 
-### File Options
-**`--files-enable-zip-download`** (default: true)  
-Allow downloading multiple files bundled as a zip archive.
+| Key | Default | Description |
+|-----|---------|-------------|
+| `data-source` |  | Database connection string |
+| `prepare-stmt` | `true` | Use prepared statements |
 
-**`--files-zip-max-files`** (default: 10000)  
-Maximum number of files allowed in a single zip download. Set to 0 to disable the limit.
+## Uploads
 
-**`--files-zip-max-size`** (default: 0)  
-Maximum total uncompressed size in bytes for a single zip download. Set to 0 to disable the limit.
+`[tg.uploads]`
 
-**`--files-zip-max-concurrent`** (default: 4)  
-Maximum number of zip downloads streaming at the same time. Set to 0 to disable the limit.
+| Key | Default | Description |
+|-----|---------|-------------|
+| `commit-parallel` | `4` | Staged parts sent to Telegram at once during a commit |
+| `commit-wait` | `1m20s` | How long a file create waits for staged parts to reach Telegram before asking the client to retry; the work continues either way |
+| `encryption-key` |  | Encryption key for uploads |
+| `max-retries` | `10` | Maximum upload retry attempts |
+| `retention` | `7d` | Upload retention period |
+| `threads` | `8` | Number of upload threads |
 
-### JWT Authentication
-**`--jwt-allowed-users`**  
-List of Telegram usernames allowed to access the service.
+## Streaming
 
-**`--jwt-secret`**  
-Secret key for JWT token signing (required).
+`[tg.stream]`
 
-**`--jwt-session-time`** (default: 30d)  
-Duration for which JWT tokens remain valid.
+| Key | Default | Description |
+|-----|---------|-------------|
+| `bots-limit` |  | Maximum number of bots for streaming (0 = use all bots) |
+| `buffers` | `8` | Number of stream buffers |
+| `chunk-timeout` | `30s` | Chunk download timeout |
+| `concurrency` | `1` | Number of concurrent threads for concurrent reader |
 
-### Logging
+## Bolt session storage
 
-**`--log-file`**  
-File path for logging output.
+`[tg.session.bolt]`
 
-**`--log-level`** (default: info)  
-Logging level (debug, info, warn, error).
+| Key | Default | Description |
+|-----|---------|-------------|
+| `no-grow-sync` | `false` | Disable grow sync for performance |
+| `path` |  | Path to BoltDB session file (empty for auto-detect) |
+| `timeout` | `1s` | Timeout for opening BoltDB |
 
-### Server Options
-**`--server-enable-pprof`**  
-Enable pprof endpoint for performance profiling.
+## Session storage
 
-**`--server-graceful-shutdown`** (default: 15s)  
-Grace period for server shutdown.
+`[tg.session]`
 
-**`-p, --server-port`** (default: 8080)  
-HTTP server port.
+| Key | Default | Description |
+|-----|---------|-------------|
+| `key` | `session` | Key prefix for session storage |
+| `type` | `postgres` | Session storage type: postgres, bolt, memory |
 
-**`--server-read-timeout`** (default: 1h)  
-Maximum duration for reading request body.
+## Telegram
 
-**`--server-write-timeout`** (default: 1h)  
-Maximum duration for writing response.
+`[tg]`
 
-### Telegram Options
+| Key | Default | Description |
+|-----|---------|-------------|
+| `app-hash` | `8da85b0d5bfe62527e5b244c209159c3` | Telegram app hash |
+| `app-id` | `2496` | Telegram app ID |
+| `app-version` | `6.1.4 K` | App version |
+| `auto-channel-create` | `true` | Auto Create Channel |
+| `channel-limit` | `500000` | Channel message limit before auto channel creation |
+| `device-model` | `Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:109.0) Gecko/20100101 Firefox/116.0` | Device model |
+| `enable-logging` | `false` | Enable Telegram client logging (deprecated: use logging.tg.enabled instead) |
+| `lang-code` | `en` | Language code |
+| `lang-pack` | `webk` | Language pack |
+| `ntp` | `false` | Use NTP for time synchronization |
+| `pool-size` | `8` | Session pool size |
+| `proxy` |  | HTTP/SOCKS5 proxy URL |
+| `rate` | `100` | Rate limit in requests per minute |
+| `rate-burst` | `5` | Maximum burst size for rate limiting |
+| `rate-limit` | `true` | Enable rate limiting for API calls |
+| `reconnect-timeout` | `5m` | Client reconnection timeout |
+| `session-instance` | `teldrive` | Bot session instance name for multi-instance deployments |
+| `system-lang-code` | `en-US` | System language code |
+| `system-version` | `Win32` | System version |
 
-**`--tg-disable-stream-bots`**  
-Disable streaming bots functionality.
+## File cache
 
-**`--tg-enable-logging`**  
-Enable detailed Telegram client logging.
+`[files.cache]`
 
-**`--tg-pool-size`** (default: 8)  
-Size of Telegram session pool.
+| Key | Default | Description |
+|-----|---------|-------------|
+| `disk-enabled` | `true` | Cache files larger than the memory cap on local disk |
+| `disk-max-mb` | `20480` | Disk tier budget in MB |
+| `disk-path` | `/var/cache/teldrive` | Directory for the disk tier; mount a host path here to keep it off the container layer |
+| `disk-ttl-minutes` | `1440` | Minutes a disk entry lives without being read |
+| `enabled` | `false` | Cache whole files locally so repeat requests skip Telegram entirely |
+| `memory-max-file-mb` | `256` | Largest file the memory tier holds, in MB |
+| `memory-max-mb` | `2048` | Memory tier budget in MB |
+| `memory-ttl-minutes` | `60` | Minutes a memory entry lives without being read |
 
-**`--tg-proxy`**  
-HTTP/SOCKS5 proxy URL for Telegram connection.
+## Files
 
-**`--tg-rate`** (default: 100)  
-Rate limit for Telegram API calls.
+`[files]`
 
-**`--tg-rate-burst`** (default: 5)  
-Maximum burst size for rate limiting.
+| Key | Default | Description |
+|-----|---------|-------------|
+| `enable-archive-browsing` | `true` | Master switch for all server-side archive browsing (zip, cbz, unitypackage). When false, all archive browsing endpoints return 403 regardless of per-format flags. |
+| `enable-cbz-browsing` | `true` | Browse CBZ (Comic Book Archive) files with ComicInfo.xml metadata support (requires enable-archive-browsing) |
+| `enable-unity-pkg-browsing` | `true` | Browse .unitypackage files as virtual folders (requires enable-archive-browsing) |
+| `enable-zip-browsing` | `false` | Browse zip file contents as virtual folders (requires enable-archive-browsing) |
+| `enable-zip-download` | `true` | Allow downloading multiple files bundled as a zip archive |
+| `preview-server-mode` | `false` | Route all PSD previews through the server compositor (opt-in; off keeps the browser fast path for Chrome/Firefox) |
+| `zip-max-concurrent` | `4` | Maximum zip downloads streaming concurrently (0 disables the limit) |
+| `zip-max-files` | `10000` | Maximum files in a single zip download (0 disables the limit) |
+| `zip-max-size` |  | Maximum total uncompressed bytes in a single zip download (0 disables the limit) |
 
-**`--tg-rate-limit`** (default: true)  
-Enable rate limiting for Telegram API.
+## Short links
 
-**`--tg-reconnect-timeout`** (default: 5m)  
-Timeout for reconnection attempts.
+`[shortlinks]`
 
-**`--tg-storage-file`**  
-SQLite storage file path.
+| Key | Default | Description |
+|-----|---------|-------------|
+| `code-length` | `7` | Length of auto-generated shortlink codes |
+| `domain` |  | Public-facing base URL of the standalone shortlink listener (e.g. https://go.example.com), exposed via GET /config so clients can build a direct-link URL. Purely informational - not used for routing, and safe to leave unset if the listener has no public domain assigned yet |
+| `enabled` | `false` | Enable the standalone shortlink resolver listener for a branded short-link domain (bare /{code} paths, fronted by your own reverse proxy) |
+| `listen-addr` | `:8081` | Address the shortlink resolver listens on when enabled |
 
-**`--tg-stream-buffers`** (default: 8)  
-Number of streaming buffers.
+## Background jobs
 
-**`--tg-stream-chunk-timeout`** (default: 20s)  
-Timeout for fetching stream chunks.
+`[cron-jobs]`
 
-**`--tg-stream-multi-threads`**  
-Number of threads for streaming.
+| Key | Default | Description |
+|-----|---------|-------------|
+| `clean-files-interval` | `1h` | Interval for cleaning expired files |
+| `clean-uploads-interval` | `12h` | Interval for cleaning incomplete uploads |
+| `enable` | `true` | Enable scheduled background jobs |
+| `folder-size-interval` | `2h` | Interval for updating folder sizes |
+| `locker-instance` | `cron-locker` | Distributed unique cron locker name |
 
-**`--tg-uploads-encryption-key`**  
-Encryption key for uploads.
+## Metadata cache
 
-**`--tg-uploads-max-retries`** (default: 10)  
-Maximum retry attempts for uploads.
+`[cache]`
 
-**`--tg-uploads-retention`** (default: 7d)  
-Duration to retain upload data.
+| Key | Default | Description |
+|-----|---------|-------------|
+| `max-size` | `10485760` | Maximum cache size in bytes (used for memory cache) |
 
-**`--tg-uploads-threads`** (default: 8)  
-Number of concurrent upload threads.
+## Redis
 
-**`--tg-ntp`** (default: false)  
-Sync system clock with NTP (Network Time Protocol).
+`[redis]`
 
-> [!NOTE] 
-> Duration values can be specified using units: "s" (seconds), "m" (minutes), "h" (hours), "d" (days). Required flags must be set either via command line or configuration file.
+| Key | Default | Description |
+|-----|---------|-------------|
+| `addr` |  | Redis server address (empty to disable Redis) |
+| `conn-max-idle-time` | `5m` | Redis connection maximum idle time |
+| `conn-max-lifetime` | `1h` | Redis connection maximum lifetime |
+| `max-idle-conns` | `10` | Redis maximum idle connections |
+| `min-idle-conns` | `5` | Redis minimum idle connections |
+| `password` |  | Redis server password |
+| `pool-size` | `10` | Redis connection pool size |
+
+## Events
+
+`[events]`
+
+| Key | Default | Description |
+|-----|---------|-------------|
+| `db-buffer-size` | `1000` | Size of DB worker queue buffer |
+| `db-workers` | `10` | Number of DB worker goroutines for event persistence |
+| `deduplication-ttl` | `5s` | Event deduplication time-to-live |
+| `poll-interval` | `10s` | Event polling interval for single-instance mode |
+
+## HTTP logging
+
+`[log.http]`
+
+| Key | Default | Description |
+|-----|---------|-------------|
+| `enabled` | `true` | Enable HTTP request logging |
+| `log-queries` | `false` | Log full query strings (use with caution) |
+| `log-request-body-size` | `true` | Log request Content-Length |
+| `log-response-size` | `true` | Log response bytes written |
+| `log-user-agent` | `true` | Log user agent (truncated) |
+| `max-query-length` | `100` | Maximum length of query preview |
+| `sanitize-queries` | `true` | Remove sensitive params from query preview |
+| `skip-paths` | `[/health,/metrics]` | Paths to skip from logging |
+
+## Database logging
+
+`[log.db]`
+
+| Key | Default | Description |
+|-----|---------|-------------|
+| `ignore-record-not-found` | `true` | Don't log 'record not found' errors |
+| `level` | `error` | Database logging level (silent, error, warn, info, debug) |
+| `log-sql` | `true` | Include SQL in database logs |
+| `slow-threshold` | `1s` | Log queries slower than this threshold |
+
+## Telegram logging
+
+`[log.tg]`
+
+| Key | Default | Description |
+|-----|---------|-------------|
+| `enabled` | `false` | Enable Telegram client internal logging |
+| `level` | `warn` | Telegram client logging level (debug, info, warn, error) |
+
+## Logging
+
+`[log]`
+
+| Key | Default | Description |
+|-----|---------|-------------|
+| `file` |  | Log file path, if empty logs to stdout only |
+| `level` | `info` | Global logging level (debug, info, warn, error) |
+| `time-format` | `2006-01-02 15:04:05` | Log time format |

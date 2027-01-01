@@ -5466,7 +5466,7 @@
           },
           "token": {
             "type": "string",
-            "description": "Access-token-compatible credential. Store it securely; it is not returned again."
+            "description": "Can be used in place of a session access_token ([bclone](https://github.com/BenjiThatFoxGuy/bclone), OpenList and so on), with best-effort compatibility. Unlike a session token it is stable and does not expire, so revoke it if it may have leaked. It is not returned again."
           }
         },
         "description": "Full-access API keys. They are not scope-limited; the credential is only returned at creation."

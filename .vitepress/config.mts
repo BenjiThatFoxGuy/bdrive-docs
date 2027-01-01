@@ -45,11 +45,21 @@ export default defineConfig({
           { text: 'Deploy with Caddy and Cloudflare', link: '/docs/guides/caddy-cloudflare.md' },
           { text: 'Deploy with Nginx', link: '/docs/guides/nginx-setup.md' },
           { text: 'Database Backup', link: '/docs/guides/db-backup.md' },
-          { text: 'Setup with Rclone', link: '/docs/guides/rclone.md' },
+          { text: 'Setup with bclone', link: '/docs/guides/rclone.md' },
           { text: 'Use with Media Servers', link: '/docs/guides/jellyfin.md' },
           { text: 'Android using Termux', link: '/docs/guides/teldrive-on-android.md' },
+        ]
+      },
+      {
+        text: 'Features',
+        collapsed: false,
+        items: [
+          { text: 'Uploads', link: '/docs/guides/uploads.md' },
+          { text: 'Managing Files', link: '/docs/guides/files.md' },
+          { text: 'Sharing', link: '/docs/guides/sharing.md' },
           { text: 'File Previews', link: '/docs/guides/file-previews.md' },
           { text: 'Local File Cache', link: '/docs/guides/file-cache.md' },
+          { text: 'Accounts and Server', link: '/docs/guides/administration.md' },
         ]
       },
       {

@@ -2,7 +2,7 @@
 
 BDrive can keep a copy of your files locally so a file that is requested again
 is not downloaded from Telegram a second time. It does not matter which client
-asks: the web UI, the API, rclone, or thumbnail generation all share the same
+asks: the web UI, the API, [bclone](https://github.com/BenjiThatFoxGuy/bclone), or thumbnail generation all share the same
 cache.
 
 The cache is **off by default**.
@@ -38,6 +38,12 @@ The same options exist in `config.yml` under `files.cache`.
   layer, or leave it as-is to use ephemeral container storage (the cache is then
   cold again after a container recreate).
 - Deleting or renaming a file drops its cached entry.
+- `disk-path` also holds [upload staging](/docs/guides/uploads#how-an-upload-reaches-telegram) in `upload-staging/`, whether or not the cache is enabled.
+
+## Preload and clear
+
+- Right-click files or folders and choose **Preload to Cache** to fetch them in the background. Progress and cancel are in the [activity panel](/docs/guides/administration#activity).
+- **Settings > Info > Cache Management** clears the memory or disk read cache. Upload staging is never cleared.
 
 ## Cloudflare
 

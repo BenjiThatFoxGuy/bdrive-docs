@@ -45,7 +45,7 @@ A file's `hash` is a BLAKE3 tree hash of its content. It can end up populated th
 
 The tree hash is built from 16MB block hashes, and on paths 1 and 3 the server hashes each uploaded part independently before concatenating the results. That reproduces the hash of the whole file — the value a client computes locally, and the value deduplication matches on — **only when every part is a whole number of 16MB blocks**.
 
-A client whose chunk size splits a block will hash identical content to a different value than a client whose chunk size doesn't, and the two uploads will never be recognised as duplicates of each other. Files small enough to fit in a single part are unaffected, since there is then only one part to hash. Both the web UI and the rclone/bclone backend round their configured chunk size to the nearest 16MB multiple for this reason; third-party clients must do the same.
+A client whose chunk size splits a block will hash identical content to a different value than a client whose chunk size doesn't, and the two uploads will never be recognised as duplicates of each other. Files small enough to fit in a single part are unaffected, since there is then only one part to hash. Both the web UI and the [bclone](https://github.com/BenjiThatFoxGuy/bclone) backend round their configured chunk size to the nearest 16MB multiple for this reason; third-party clients must do the same.
 
 ## Behavior Notes and Limitations
 
