@@ -46,8 +46,19 @@ jobs:
     needs: deploy
     if: success() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
       - name: Dispatch docs-published to bdrive
+        env:
+          BEFORE: ${{ github.event.before }}
         run: |
+          # Repo metadata does not change what bdrive builds from these docs.
+          if changed=$(git diff --name-only "$BEFORE" HEAD) && ! grep -qvxE 'README\.md|LICENSE' <<<"$changed"; then
+            echo "Only repo metadata changed, skipping the bdrive rebuild."
+            exit 0
+          fi
           curl --fail -sS -X POST \
             -H "Accept: application/vnd.github+json" \
             -H "Authorization: Bearer ${{ secrets.BDRIVE_DISPATCH_TOKEN }}" \
