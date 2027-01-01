@@ -29,19 +29,23 @@ are removed. Tokens that are only rate limited or unreachable are kept and liste
 
 ## API keys
 
-Create keys under **Settings > Account > API Keys**. The key is shown once. The
-list shows when and from where each was last used.
+You can use an API key in place of a session token: anywhere a client wants the
+`access_token` cookie value (rclone, OpenList and so on), or as a bearer token.
+Compatibility with session tokens is best effort, but unlike them a key is stable:
+it does not expire or change.
 
-A key has full access to your account and does not expire. It stops working when
-you revoke it, or when the session that created it ends.
+> [!WARNING]
+> Because a key is stable, a leaked one keeps working until you revoke it, and it
+> has full access to your account. If you think one has leaked, revoke it and
+> create a new one.
 
-Send it as a bearer token:
+Create and revoke keys under **Settings > Account > API Keys**. A key is shown
+once, and the list shows when and from where each was last used. Logging out of
+the session that created a key also revokes it.
 
 ```sh
 curl -H "Authorization: Bearer $BDRIVE_KEY" "https://drive.example.com/api/files?path=/"
 ```
-
-For rclone, use it as `access_token`.
 
 ## Activity
 

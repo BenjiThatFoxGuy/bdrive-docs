@@ -967,7 +967,7 @@ model UserAPIKeyCreate {
 model UserAPIKeyCreated {
   ...UserAPIKey;
 
-  @doc("Access-token-compatible credential. Store it securely; it is not returned again.")
+  @doc("Can be used in place of a session access_token (rclone, OpenList and so on), with best-effort compatibility. Unlike a session token it is stable and does not expire, so revoke it if it may have leaked. It is not returned again.")
   token: string;
 }
 
