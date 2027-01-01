@@ -1,12 +1,20 @@
-# Automated Database Backups with Rclone
+# Automated Database Backups with bclone-backup
 
-This guide explains how to set up automated backups of your BDrive database to any storage provider supported by Rclone.
+This guide sets up scheduled backups of your BDrive database with
+[bclone-backup](https://github.com/BenjiThatFoxGuy/bclone-backup), which is
+maintained alongside BDrive and ships bclone. Backups can go to any storage
+provider bclone supports.
 
 ## Prerequisites
 
 - A configured database from the [prerequisites guide](/docs/getting-started/prerequisites.md)
-- A cloud storage account with any provider supported by Rclone
-- Rclone configured with access to your desired cloud storage
+- A cloud storage account with any provider bclone supports
+- A remote for it in your bclone config. To create one with the image itself:
+  ```sh
+  docker run --rm -it -v /path/to/bclone/configdir:/config/rclone \
+    ghcr.io/benjithatfoxguy/bclone-backup:17 rclone config
+  ```
+  Inside the image the binary is named `rclone`.
 
 ## Setting Up Automated Backups
 
@@ -16,9 +24,9 @@ Create a Docker Compose file for the backup service:
 
 ```yml [docker-compose.yml]
 services:
-  rclone-backup:
-    image: ghcr.io/tgdrive/rclone-backup:17 # for postgres 16 use tag 16
-    container_name: rclone-backup
+  bclone-backup:
+    image: ghcr.io/benjithatfoxguy/bclone-backup:17 # for postgres 16 use tag 16
+    container_name: bclone-backup
     environment:
       - RCLONE_REMOTE_NAME=remote
       - BACKUP_KEEP_DAYS=10
@@ -30,7 +38,7 @@ services:
     networks:
      - postgres
     volumes:
-      - /path/to/rclone/configdir/:/config/rclone # mount your rclone config directory
+      - /path/to/bclone/configdir/:/config/rclone # mount your bclone config directory
 
 networks:
   postgres:                                 
@@ -53,18 +61,27 @@ Customize your backup solution further with these environment variables:
 
 | Variable | Description | Default |
 |----------|-------------|---------|
-| `RCLONE_REMOTE_NAME` | Name of your Rclone remote | *required* |
-| `BACKUP_KEEP_DAYS` | Days to keep backup history | 7 |
-| `CRON` | Backup schedule in cron format | "0 0 * * *" (daily) |
-| `ZIP_ENABLE` | Enable backup compression | false |
-| `ZIP_PASSWORD` | Password for encrypted backups | *empty* |
-| `PG_CONNECTION_STRING` | PostgreSQL Connection string | *required* |
+| `PG_CONNECTION_STRING` | PostgreSQL connection string | *required* |
+| `RCLONE_REMOTE_NAME` | Name of your remote | `RcloneBackup` |
+| `RCLONE_REMOTE_DIR` | Folder on the remote | `/RcloneBackup/` |
+| `CRON` | Backup schedule | `5 * * * *` (hourly) |
+| `BACKUP_KEEP_DAYS` | Days of backups to keep, `0` keeps all | `0` |
+| `ZIP_ENABLE` | Pack the backup into an archive | `TRUE` |
+| `ZIP_PASSWORD` | Archive password | `123456` |
+| `ZIP_TYPE` | `zip` or `7z` | `zip` |
+
+> [!WARNING]
+> Archives are encrypted with `123456` unless you set `ZIP_PASSWORD`. Set your own.
+
+The [bclone-backup README](https://github.com/BenjiThatFoxGuy/bclone-backup#readme)
+covers folder backups, multiple destinations and notifications.
+
 ## Verifying Backups
 
-Your backups will be uploaded to your configured Rclone remote according to the schedule. You can verify the backups by:
+Your backups will be uploaded to your configured remote according to the schedule. You can verify the backups by:
 
-1. Checking the backup service logs: `docker logs rclone-backup`
-2. Listing your backups in the remote storage: `rclone ls remote:path/to/backups`
+1. Checking the backup service logs: `docker logs bclone-backup`
+2. Listing your backups in the remote storage: `docker exec bclone-backup rclone ls remote:/RcloneBackup/`
 
 ## Restoring from Backup
 
