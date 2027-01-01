@@ -38,7 +38,9 @@ For more information about rclone commands and features, visit the [official rcl
 > bclone still calls BDrive `teldrive`, so pick the `teldrive` type. In bclone that
 > backend is now specific to BDrive's changes. The name will be fixed later.
 
-Configure a `[teldrive]` section in your bclone config file (`bclone config file` prints its path):
+Add a remote to your bclone config file (`bclone config file` prints its path).
+Call it whatever you like: what matters is `type = "teldrive"`, your instance's
+address and an API key or session token. Everything else is optional.
 
 | Option | Description |
 |--------|-------------|
@@ -54,14 +56,10 @@ Configure a `[teldrive]` section in your bclone config file (`bclone config file
 ### Example Configuration
 
 ```toml
-[teldrive]
+[bdrive]                        # any name
 type = "teldrive"
-api_host = "http://localhost:8080"
+api_host = "https://drive.example.com"
 access_token = "your_api_key_here"
-chunk_size = "512M"
-upload_concurrency = 4
-encrypt_files = false
-random_chunk_name = true
 ```
 
 > [!IMPORTANT]

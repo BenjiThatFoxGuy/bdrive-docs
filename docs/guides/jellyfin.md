@@ -23,7 +23,7 @@ docker plugin install ghcr.io/benjithatfoxguy/docker-volume-rclone:latest --alia
 > bclone still calls BDrive `teldrive`, so pick the `teldrive` type. In bclone that
 > backend is now specific to BDrive's changes. The name will be fixed later.
 
-See the [bclone guide](/docs/guides/rclone) for the remote's options.
+See the [bclone guide](/docs/guides/rclone) for setting up the remote. Its name is your choice; use it in `remote=` below.
 
 ## Setting Up Jellyfin
 
@@ -86,7 +86,7 @@ if [ "$VOLUME_EXISTS" == "no" ]; then
   echo "Volume $VOLUME_NAME does not exist. Creating volume..."
   docker volume create \
     --driver rclone \
-    --opt remote="teldrive_remote_name:" \
+    --opt remote="your_remote_name:" \
     --opt vfs_cache_max_age=7720h \
     --opt vfs_read_chunk_streams=2 \
     --opt vfs_read_chunk_size=64M \
