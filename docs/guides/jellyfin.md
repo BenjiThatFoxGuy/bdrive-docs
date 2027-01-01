@@ -19,6 +19,12 @@ docker plugin install ghcr.io/benjithatfoxguy/docker-volume-rclone:latest --alia
 > [!NOTE]
 > `latest` is amd64. For arm64 use an `arm64-<version>` tag from the [plugin tags](https://github.com/BenjiThatFoxGuy/bclone/pkgs/container/docker-volume-rclone). Adjust the rclone cache and config directory paths accordingly.
 
+> [!NOTE]
+> bclone still calls BDrive `teldrive`, so pick the `teldrive` type. In bclone that
+> backend is now specific to BDrive's changes. The name will be fixed later.
+
+See the [bclone guide](/docs/guides/rclone) for the remote's options.
+
 ## Setting Up Jellyfin
 
 Create a Docker Compose file to run Jellyfin with access to your BDrive storage:

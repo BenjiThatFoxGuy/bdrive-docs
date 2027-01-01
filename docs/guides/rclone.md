@@ -34,6 +34,10 @@ For more information about rclone commands and features, visit the [official rcl
 
 ## Configuration Options
 
+> [!NOTE]
+> bclone still calls BDrive `teldrive`, so pick the `teldrive` type. In bclone that
+> backend is now specific to BDrive's changes. The name will be fixed later.
+
 Configure a `[teldrive]` section in your bclone config file (`bclone config file` prints its path):
 
 | Option | Description |
